@@ -4,6 +4,28 @@ Every version of this fork, newest first. The starting point is the original app
 
 Each version has its own `versionCode`, so a new APK installs over the old one.
 
+## 0.14.0 (versionCode 17)
+
+Two fixes and four new things. Each new thing has its own on/off switch in Settings, so you decide what you use.
+
+**Fixed**
+- **The short stop when a video goes into the mini player, and when you open it again.** The small window used to start at one quality and then switch to its low quality, which made the player load everything again (a stop of about two seconds). It now starts at its low quality straight away. A full screen opened from the mini player starts on Auto, instead of switching to your Starting quality after it has begun.
+- **Video pictures.** The pictures in the video lists (a streamer's videos, Saved videos and Continue watching) now try every address Kick gives. When none can be loaded, a plain box with a film icon shows. Before, a video without a picture left a gap, or could stop the list from drawing.
+
+**New**
+- **Bigger video buffer** (Settings > Playback). Videos only, not live streams. The player loads further ahead (up to about 3 minutes, less at the highest qualities) and tries longer to load again when the connection drops. What is already loaded keeps playing while you jump forward or change Wi-Fi. On by default. Off means the normal buffer, as before.
+- **Tap picture to play** (Settings > Playback). Tap a video's picture, in a streamer's videos or in Saved videos, to open it. It carries on where you stopped, or starts from the beginning if you haven't watched it or you finished it. The Watch and Resume buttons are gone, and the save button sits on the picture's top right corner. On by default. Switch it off to get the buttons back, as before.
+- **Tap streamer card** (Settings > Home). In the Following tab, tap anywhere on a streamer's card to open their page, with the channel info and their videos. The avatar, the pin and the buttons on the card work as before. On by default. Off means only the avatar and the buttons open something.
+- **Player window** (Settings > Player window). Six switches decide which parts show in the player's Settings window: **Quality**, **Playback speed**, **Sleep timer**, **Skip interval**, **Player controls** and **Chat width**. All on by default, so the window looks as it did. Hiding a part only hides its buttons: what you chose stays. Skip interval and Player controls only exist in the video player.
+- **Backup** now includes all of these switches. Backups made with older versions still restore.
+
+**Good to know**
+- The bigger buffer applies the next time you open a video. It uses more data and memory, but never more than about a third of the memory the app may use: at 1080p it holds about a minute, at lower qualities up to 3 minutes. It only helps with what is already loaded. Very fast playback (10x and up) and jumps far ahead still need the network.
+- The tap switches work as soon as you are back on Home, or the next time you open a video list. The Player window switches work the next time you open the player's Settings window.
+- Without the Watch and Resume buttons, a finished video starts from the beginning. To go back to an earlier spot, drag the seek bar, or switch Tap picture to play off.
+- A sleep timer that is already running keeps running when you hide the Sleep timer part. If you hide all six parts, the window says so and tells you where to show them again.
+- Playback and chat change only in the ways above: the mini player's start, the bigger video buffer, and the parts of the player's Settings window that you hide. No new libraries and no native changes (`plugins/` and `package.json` are untouched).
+
 ## 0.13.0 (versionCode 16)
 
 Six new things. Each one has its own on/off switch in Settings, so you decide what you use.
@@ -203,13 +225,4 @@ Nothing else changed from 0.9.0.
 - Search has a small back icon instead of a full-width button.
 
 **New**
-- **Player**: a quality picker (switching doesn't restart the video), playback speed for videos, a skip interval you choose, Controls or Gestures mode, a sleep timer, and a chat width slider for landscape.
-- **Picture-in-picture** when you leave the app, and an **audio-only mode** (headphone icon).
-- Chat reconnects by itself, with a growing delay, when the connection drops.
-
-**Fixed**
-- Video durations were shown about 1000 times too long (Kick sends milliseconds).
-- A short buffering stall could leave a live stream paused until you pressed play.
-
-**For developers**
-- Plugins for picture-in-picture, display cutout, Media3 version, Flipper version, black window background and the PiP background-audio action. `react-native-video` pinned to 6.19.2, `expo-screen-orientation` added, and a Gradle command for the preview APK in `eas.json`.
+- **Player**: a quality picker (switching doesn't restart the video), playback speed for videos, a skip interval you choose, Controls or Gestures mode, a sleep timer, and a chat 
