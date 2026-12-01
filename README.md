@@ -8,7 +8,7 @@ Kick Companion is a fork of [Stream Companion](https://github.com/raymon-io/stre
 
 > **Unofficial.** Not made, endorsed or sponsored by Kick or by the original author. It uses the same web endpoints as Kick's own website, and those can change without notice. "Kick" belongs to its owners.
 
-Current version: **0.13.0** (versionCode 16) · Android only (64-bit ARM) · MIT licence · [Changelog](CHANGELOG.md)
+Current version: **0.14.0** (versionCode 17) · Android only (64-bit ARM) · MIT licence · [Changelog](CHANGELOG.md)
 
 ---
 
@@ -17,12 +17,14 @@ Current version: **0.13.0** (versionCode 16) · Android only (64-bit ARM) · MIT
 ### Watching
 - **Live streams and videos**, with a quality picker (Auto, 1080p, 720p...). Changing quality doesn't restart the video.
 - **Starting quality**: every stream and video starts at the quality you choose in Settings: **Best** (1080p is the most Kick has), **720p**, **480p** or **360p**. If a stream doesn't have it, the closest one is used. You can switch it off to start on Auto.
-- **Mini player**: go back from a live stream or a video and it keeps playing in a small window at the bottom of the screen while you look around the app. Tap the window to open it again, or the X to close it. You can switch it off in Settings.
+- **Mini player**: go back from a live stream or a video and it keeps playing in a small window at the bottom of the screen while you look around the app. Tap the window to open it again, or the X to close it. The window starts at its low quality straight away, and the full screen it opens starts on Auto, so the picture should not stop to reload. You can switch it off in Settings.
 - **Picture-in-picture** when you leave the app, with a headphone button in the window for background audio.
 - **Audio-only mode** (headphone icon in the player): the picture hides and the sound keeps playing in the background.
 - **Notification card** with the title, the streamer and play/pause. You can switch it off in Settings.
 - **Playback speed** (live up to 1.25x, videos up to 30x), **skip buttons** or **double-tap gestures**, a **sleep timer**, and an adjustable **chat width** in landscape. Your choices are remembered.
-- **Resume** a video where you stopped, from the video list or Saved videos. Video and chat start at your saved time.
+- **Tap a video's picture** (in a streamer's videos or in Saved videos) to open it. It carries on where you stopped, or starts from the beginning if you haven't watched it or you finished it. Video and chat start at your saved time. A switch in Settings brings the Watch and Resume buttons back.
+- **Bigger video buffer** (videos only): the player loads further ahead, so jumping forward through what is already loaded, or losing the connection for a moment (changing Wi-Fi), doesn't stop the picture. You can switch it off in Settings.
+- **Player window**: choose which parts show in the player's Settings window (Quality, Playback speed, Sleep timer, Skip interval, Player controls, Chat width). One switch for each, in Settings > Player window.
 - The phone's volume keys and your headset's volume buttons control the volume.
 
 ### Chat
@@ -41,7 +43,7 @@ Current version: **0.13.0** (versionCode 16) · Android only (64-bit ARM) · MIT
 - **Saved videos**: bookmark a video and find it later. Videos you started show a progress bar.
 - **About card** on a streamer's video page: the followers, a verified badge and, when you tap it, the bio and the links they added on Kick.
 - **Search**, with recent searches.
-- Streamer cards show a green ring when live. Tap the avatar to open the live stream, or the videos if they are offline.
+- Streamer cards show a green ring when live. Tap the avatar to open the live stream, or the videos if they are offline. Tap anywhere else on the card to open the streamer's page, with the channel info and videos (a switch in Settings, on by default).
 
 ### Live alerts
 - A notification when a streamer you follow goes live, with the title and the game. Tap it to open the stream.
@@ -99,6 +101,10 @@ On a phone, install Node.js in [Termux](https://termux.dev) (`pkg install nodejs
 - **Starting quality uses more data.** The higher choices can buffer on a slow connection, and the player stops switching quality by itself until you pick Auto. Kick has no 1440p or 4K, so 1080p is the top.
 - **The chat filter only hides messages on your screen.** A word also matches inside other words (a filter for "ass" hides "class" too). You can add up to 100 words and 100 people. Your lists stay on the phone and are part of the backup.
 - **Hide links and Hide commands are simple.** Hide links only catches web addresses that start with http, https or www. Hide commands only catches messages that start with `!` and a word. Neither needs the chat filter switch.
+- **The bigger video buffer uses more data and memory.** It is for videos only, not live streams, and it applies the next time you open a video. It only helps with what is already loaded: very fast playback (10x and up) and jumps far ahead still need the network. It stops at about a third of the memory the app may use, so at 1080p it holds about a minute, and up to 3 minutes at lower qualities.
+- **Tap picture to play has no buttons.** A video you finished starts from the beginning when you tap it. To go back to an earlier spot, drag the seek bar, or switch the setting off to get the Watch and Resume buttons back.
+- **Pictures in the video lists** try every address Kick gives. When none can be loaded, a plain box with a film icon shows.
+- **The Player window switches only hide buttons.** What you chose (quality, speed, skip seconds, controls, chat width) stays as it is, and a sleep timer that is already running keeps running. Skip interval and Player controls only exist in the video player. If you hide everything, the window says so.
 - **The mini player is a small, simple window.** It starts the stream again at about 360p to save data, shows no chat, and pauses when you leave the app (picture-in-picture still works from the full player, as before). It sits at the bottom of the screen and can cover a button there: close it with the X.
 - **Only show live streamers also hides pinned streamers who are offline.** Switch it off to see everyone again. Your follow list is never changed.
 - **The accent colour doesn't change Material You** (it uses your wallpaper colours) **or the video controls.**
@@ -116,7 +122,7 @@ On a phone, install Node.js in [Termux](https://termux.dev) (`pkg install nodejs
 - Small Expo config plugins in `plugins/` patch the generated Android project: picture-in-picture, the headphone action, background keep-alive, media volume stream, notification permission, display cutout, black window background, arm64-only packaging, and Flipper removal (needed by the `react-native-tvos` base).
 - `.npmrc` sets `legacy-peer-deps=true`. `eas.json` has a `preview` profile that makes an installable APK.
 - The original's TV navigation code is still in the project, because the player, chat and profile screens use it.
-- **Check for updates** reads the releases of this repository. Tag each release with its version, like `v0.13.0`, and attach the APK.
+- **Check for updates** reads the releases of this repository. Tag each release with its version, like `v0.14.0`, and attach the APK.
 
 ```
 App.tsx                 navigation, About screen, launch and exit handling
@@ -124,9 +130,9 @@ theme.ts                the colour themes
 kick/                   screens: home, profile, search, settings, live and video players
 kick/services/          Kick API, chat, emotes, saved videos, Continue watching, following order and pins,
                         followed categories, live alerts, backup, update check, settings store,
-                        starting quality, chat badges, chat filter, mini player
+                        starting quality, chat badges, chat filter, mini player, video buffer, video pictures
 kick/components/        shared pieces: player settings panel, slider, launch animation, chat badges,
-                        mini player window
+                        mini player window, video picture
 plugins/                Expo config plugins that patch the generated Android project
 assets/                 icons
 ```
