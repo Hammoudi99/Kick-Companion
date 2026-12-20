@@ -4,6 +4,45 @@ Every version of this fork, newest first. The starting point is the original app
 
 Each version has its own `versionCode`, so a new APK installs over the old one.
 
+## 0.15.0 (versionCode 19)
+
+Backups are now a file, a cut-off backup text can be restored, and the seek bar is fixed. Nothing about playing videos or live streams, or about chat, was changed except the seek bar.
+
+**Changed**
+- **Back up your data now saves a file, not text.** Tap it, choose a folder (the Documents folder works well) and a file called `KickCompanion-backup-` and the date is saved there. Keep that file wherever you like. A file is never overwritten: if the name is taken, Android adds (1) to the new one.
+- **Restore from a backup now picks a file.** Choose the file and whatever the phone is missing is added. Nothing already on the phone is replaced or removed. Backups made with older versions were text: a small link, **Paste text instead**, lets you paste those.
+
+**Fixed**
+- **A backup text that was cut off could not be restored** ("That doesn't look like a Kick Companion backup"). A long text is often split into parts by a chat app, or loses its start or its end on the way. Now whatever can be read is restored, piece by piece, and the message says that only part of it could be read. Everything is checked the same way as a whole backup, and restoring still only adds.
+- **The seek bar was unreliable, and sometimes sent the video back to 00:00:00.** A touch on the little dot or on the filled part of the bar was measured from that small piece, not from the whole bar, so it counted as "near the start". Now the whole bar measures the touch. A tap or a drag is kept inside the bar, and a bad value can never send the video anywhere.
+- **The bar jumped back after a seek.** The player only reports where it is while it is playing, and can still report the old place for a moment after a seek. The bar now shows the new place at once, and ignores old places for up to 4 seconds. This also applies to the skip buttons and the double-tap gestures.
+
+**Good to know**
+- Two small Expo libraries were added (`expo-document-picker` and `expo-file-system`). The cloud build installs them by itself, so there is nothing extra to do.
+- The app still never asks for the phone's storage permission. Android's own folder and file pickers give it access to just the folder or file you choose, just that once.
+- A backup file is plain text. Anyone who can open it can read who you follow, your saved videos and your settings, so keep it somewhere private.
+- Android 11 and newer does not let an app save into the top of Downloads or the top of the phone's storage. Choose the Documents folder, or a folder inside Downloads.
+- A cut-off backup gives back only what is in the part you have. A backup starts with who you follow and your pins, and ends with where you stopped watching and your settings: the end of a backup brings back places and settings, the start brings back follows and pins. If your text came in several messages, paste all of them together, in order.
+- Saving and picking a file were checked with test code, not on a real phone. If one of them fails, the message says so. Please open an issue with it.
+- Live streams have no seek bar, so they are not affected. The chat is untouched.
+
+## 0.14.1 (versionCode 18)
+
+One fix, for videos. Nothing else changed: no new settings, no new libraries and no native changes (`plugins/` and `package.json` are untouched).
+
+**Fixed**
+- **Videos did not play, and every video had the same picture.** On 1 December 2026 Kick changed how it hands out videos. Its old list stopped giving each video an address to play, and the pictures in it were out of date. Kick's own website now uses a new list, with the right pictures, and asks for a video's address when you open the video. The app now does the same:
+  - A streamer's videos come from Kick's new list, joined with the old one. A video you already started, saved or have in Continue watching is still the same video: its resume spot and its place in Saved videos and Continue watching are kept.
+  - The address to play is asked for when you open a video, and it is only good for about an hour. Videos saved before this version are looked up again when you open them. The mini player hands its address to the full screen, so opening it again does not ask Kick again.
+  - When Kick gives no address, the player area says why, with Kick's answer code, and has a **Try again** button. The chat replay still loads.
+  - When part of a streamer's list does not load, a line above the list says so. When none of it loads, you get "Couldn't load the videos from Kick" with a **Try again** button, instead of an empty list or "No videos found".
+  - Videos for subscribers only show a **Subscribers only** label (and **Private** for private ones). They can't be played here: Kick gives no address for them.
+
+**Good to know**
+- A video can take a moment longer to start, because the app asks Kick for its address first.
+- Kick doesn't document this system and it changed once without notice, so it can change again. If a video still doesn't play, the message shows what Kick answered, for example "code 403". Please open an issue with it.
+- A video left paused for more than about an hour may need to be opened again, because its address has run out.
+
 ## 0.14.0 (versionCode 17)
 
 Two fixes and four new things. Each new thing has its own on/off switch in Settings, so you decide what you use.
@@ -225,4 +264,13 @@ Nothing else changed from 0.9.0.
 - Search has a small back icon instead of a full-width button.
 
 **New**
-- **Player**: a quality picker (switching doesn't restart the video), playback speed for videos, a skip interval you choose, Controls or Gestures mode, a sleep timer, and a chat 
+- **Player**: a quality picker (switching doesn't restart the video), playback speed for videos, a skip interval you choose, Controls or Gestures mode, a sleep timer, and a chat width slider for landscape.
+- **Picture-in-picture** when you leave the app, and an **audio-only mode** (headphone icon).
+- Chat reconnects by itself, with a growing delay, when the connection drops.
+
+**Fixed**
+- Video durations were shown about 1000 times too long (Kick sends milliseconds).
+- A short buffering stall could leave a live stream paused until you pressed play.
+
+**For developers**
+- Plugins for picture-in-picture, display cutout, Media3 version, Flipper version, black window background and the PiP background-audio action. `react-native-video` pinned to 6.19.2, `expo-screen-orientation` added, and a Gradle command for the preview APK in `eas.json`.
