@@ -8,7 +8,7 @@ Kick Companion is a fork of [Stream Companion](https://github.com/raymon-io/stre
 
 > **Unofficial.** Not made, endorsed or sponsored by Kick or by the original author. It uses the same web endpoints as Kick's own website, and those can change without notice. "Kick" belongs to its owners.
 
-Current version: **0.14.0** (versionCode 17) · Android only (64-bit ARM) · MIT licence · [Changelog](CHANGELOG.md)
+Current version: **0.15.0** (versionCode 19) · Android only (64-bit ARM) · MIT licence · [Changelog](CHANGELOG.md)
 
 ---
 
@@ -53,7 +53,7 @@ Current version: **0.14.0** (versionCode 17) · Android only (64-bit ARM) · MIT
 - A **banner** at the top of Following tells you when alerts are switched off, or when Android doesn't allow notifications. It has a button that opens Settings, and you can close it.
 
 ### Backup and updates
-- **Back up your data** (Settings > Backup) turns your follows, pins, followed categories, saved videos, resume spots, chat filter and settings into text you can keep in Notes, an email or a chat. **Restore** adds back whatever the phone is missing and never replaces or removes anything. Restart the app afterwards.
+- **Back up your data** (Settings > Backup) saves your follows, pins, followed categories, saved videos, resume spots, chat filter and settings as a file in a folder you choose (the Documents folder works well). **Restore** lets you pick that file and adds back whatever the phone is missing. It never replaces or removes anything. Backups made with older versions were text: you can still paste those, even if the text was cut off, and whatever can be read is restored. Restart the app afterwards.
 - **Check for updates** (Settings > Updates) looks on GitHub for a newer version when you tap it. It never downloads or installs anything by itself.
 
 ### Look
@@ -93,6 +93,8 @@ eas build -p android --profile preview
 
 When the cloud build finishes, EAS gives you a link to the APK.
 
+The cloud build installs everything itself. On a phone, run `npm install` in Termux's own home folder, not inside Downloads: Android does not allow what it needs there.
+
 On a phone, install Node.js in [Termux](https://termux.dev) (`pkg install nodejs`) and run the same commands. The original's other commands (`npx expo run:android`, local EAS builds) need the Android SDK on a computer. They have not been tried with this fork.
 
 ## Good to know
@@ -104,6 +106,7 @@ On a phone, install Node.js in [Termux](https://termux.dev) (`pkg install nodejs
 - **The bigger video buffer uses more data and memory.** It is for videos only, not live streams, and it applies the next time you open a video. It only helps with what is already loaded: very fast playback (10x and up) and jumps far ahead still need the network. It stops at about a third of the memory the app may use, so at 1080p it holds about a minute, and up to 3 minutes at lower qualities.
 - **Tap picture to play has no buttons.** A video you finished starts from the beginning when you tap it. To go back to an earlier spot, drag the seek bar, or switch the setting off to get the Watch and Resume buttons back.
 - **Pictures in the video lists** try every address Kick gives. When none can be loaded, a plain box with a film icon shows.
+- **Videos use Kick's newer video system.** Since 1 December 2026 Kick no longer puts a video's playable address in its old list. Its own website uses a new list and asks for a video's address when you open it, and the address is only good for about an hour. The app does the same, so a video can take a moment to start. A video for subscribers only is marked in the list and can't be played here. When Kick gives no address, the player area says why, with Kick's answer code, and has a Try again button. Kick doesn't document any of this, so it can change again.
 - **The Player window switches only hide buttons.** What you chose (quality, speed, skip seconds, controls, chat width) stays as it is, and a sleep timer that is already running keeps running. Skip interval and Player controls only exist in the video player. If you hide everything, the window says so.
 - **The mini player is a small, simple window.** It starts the stream again at about 360p to save data, shows no chat, and pauses when you leave the app (picture-in-picture still works from the full player, as before). It sits at the bottom of the screen and can cover a button there: close it with the X.
 - **Only show live streamers also hides pinned streamers who are offline.** Switch it off to see everyone again. Your follow list is never changed.
@@ -112,7 +115,7 @@ On a phone, install Node.js in [Termux](https://termux.dev) (`pkg install nodejs
 - **Language chips depend on Kick.** They only appear when Kick says which language the streams use, and they only filter the 20 streams loaded on that page.
 - **Kick can change its endpoints at any time.** If it does, parts of the app can stop working until it is updated.
 - **Tested on one phone.** Other phones and Android versions can behave differently. Please open an issue if something doesn't work.
-- **Your data stays on your phone.** There is no account or login. Your follows, saved videos, resume spots and settings are stored only on the phone, and a backup is text you keep wherever you choose.
+- **Your data stays on your phone.** There is no account or login. Your follows, saved videos, resume spots and settings are stored only on the phone, and a backup is a file you keep wherever you choose.
 - **Who the app talks to.** Kick; 7TV, BetterTTV and FrankerFaceZ (for emotes); and GitHub, only when you tap Check for updates. That request sends no account or personal data, but, like any web request, it lets GitHub see your IP address.
 - **Uninstalling the app removes its data.** Make a backup first if you want to keep your follows, saved videos and settings.
 
@@ -122,7 +125,7 @@ On a phone, install Node.js in [Termux](https://termux.dev) (`pkg install nodejs
 - Small Expo config plugins in `plugins/` patch the generated Android project: picture-in-picture, the headphone action, background keep-alive, media volume stream, notification permission, display cutout, black window background, arm64-only packaging, and Flipper removal (needed by the `react-native-tvos` base).
 - `.npmrc` sets `legacy-peer-deps=true`. `eas.json` has a `preview` profile that makes an installable APK.
 - The original's TV navigation code is still in the project, because the player, chat and profile screens use it.
-- **Check for updates** reads the releases of this repository. Tag each release with its version, like `v0.14.0`, and attach the APK.
+- **Check for updates** reads the releases of this repository. Tag each release with its version, like `v0.15.0`, and attach the APK.
 
 ```
 App.tsx                 navigation, About screen, launch and exit handling
@@ -130,7 +133,8 @@ theme.ts                the colour themes
 kick/                   screens: home, profile, search, settings, live and video players
 kick/services/          Kick API, chat, emotes, saved videos, Continue watching, following order and pins,
                         followed categories, live alerts, backup, update check, settings store,
-                        starting quality, chat badges, chat filter, mini player, video buffer, video pictures
+                        starting quality, chat badges, chat filter, mini player, video buffer, video pictures,
+                        video lists and playlist addresses
 kick/components/        shared pieces: player settings panel, slider, launch animation, chat badges,
                         mini player window, video picture
 plugins/                Expo config plugins that patch the generated Android project
